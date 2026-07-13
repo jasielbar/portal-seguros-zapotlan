@@ -197,7 +197,11 @@ export default function FormularioEmision() {
   return (
     <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
       <DatosGenerales register={register} limites={limites} mayusculas={mayusculas} />
-      <Vehiculo mayusculas={mayusculas} opcional={opcional} /> {/* <- Añadimos opcional */}
+     <Vehiculo
+  register={register}
+  mayusculas={mayusculas}
+  opcional={opcional}
+/>
       <Contratante register={register} mayusculas={mayusculas} watch={watch}/>
       
       <Domicilio 
