@@ -29,6 +29,9 @@ export type FormData = {
 
   tipoPersona: string;
   rfc: string;
+  razonSocial: string;
+  fechaConstitucion: string;
+  representanteLegal: string;
   apellidos: string;
   nombre: string;
   fechaNacimiento: string;
@@ -76,6 +79,9 @@ const defaultValues: FormData = {
 
   tipoPersona: "Física",
   rfc: "",
+  razonSocial: "",
+  fechaConstitucion: "",
+  representanteLegal: "",
   apellidos: "",
   nombre: "",
   fechaNacimiento: "",
@@ -130,12 +136,17 @@ function calcularFechaExpiracion(inicioVigencia: string): string {
 }
 
 export default function FormularioEmision() {
-  const { register, handleSubmit, watch, setValue, reset, formState: { errors, isSubmitting } } = useForm<FormData>({
-  defaultValues: {
-    tipoPersona: "Física", // Arranca por defecto en Física
-    // ... tus otros defaultValues
-  },
-  shouldUnregister: true, // <- ¡ESTA LÍNEA ES LA MAGIA!
+ const {
+  register,
+  handleSubmit,
+  watch,
+  setValue,
+  reset,
+  control,
+  formState: { errors, isSubmitting },
+} = useForm<FormData>({
+  defaultValues,
+  shouldUnregister: true,
 });
 
   const inicioVigencia = watch("inicioVigencia");
@@ -144,6 +155,7 @@ export default function FormularioEmision() {
   const limites = useMemo(() => {
     const hoy = new Date();
     const ayer = new Date(hoy);
+
     ayer.setDate(hoy.getDate() - 1);
 
     return {
@@ -162,12 +174,16 @@ export default function FormularioEmision() {
       return;
     }
 
-    const expiracion = calcularFechaExpiracion(inicioVigencia);
-    setValue("fechaExpiracion", expiracion);
+    setValue(
+      "fechaExpiracion",
+      calcularFechaExpiracion(inicioVigencia),
+    );
   }, [inicioVigencia, setValue]);
 
-  // Corregido: Le asignamos el tipo 'any' explícitamente para evitar el error de TS
-  const mayusculas = (name: keyof FormData, reglasAdicionales: any = {}) =>
+  const mayusculas = (
+    name: keyof FormData,
+    reglasAdicionales: any = {},
+  ) =>
     register(name, {
       required: true,
       setValueAs: (value) =>
@@ -175,13 +191,13 @@ export default function FormularioEmision() {
       ...reglasAdicionales,
     });
 
-  // 2. Para los 5 campos que tú me pediste que fueran OPCIONALES
   const opcional = (name: keyof FormData) =>
     register(name, {
-      required: false, // <- Esto los deja libres
+      required: false,
       setValueAs: (value) =>
         typeof value === "string" ? value.toUpperCase() : value,
     });
+
   const limpiarFormulario = () => {
     reset({
       ...defaultValues,
@@ -191,28 +207,44 @@ export default function FormularioEmision() {
 
   const onSubmit = async (data: FormData) => {
     console.log(data);
-    alert("Formulario listo. El siguiente paso será conectarlo al PDF.");
+
+    alert(
+      "Formulario listo. El siguiente paso será conectarlo al PDF.",
+    );
   };
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
-      <DatosGenerales register={register} limites={limites} mayusculas={mayusculas} />
-     <Vehiculo
+    <form
+      className="space-y-6"
+      onSubmit={handleSubmit(onSubmit)}
+    >
+      <DatosGenerales
+        register={register}
+        limites={limites}
+        mayusculas={mayusculas}
+      />
+
+      <Vehiculo
+        register={register}
+        mayusculas={mayusculas}
+        opcional={opcional}
+      />
+
+      <Contratante
   register={register}
   mayusculas={mayusculas}
-  opcional={opcional}
+  control={control}
+  setValue={setValue}
+  errors={errors}
 />
-      <Contratante register={register} mayusculas={mayusculas} watch={watch}/>
-      
-      <Domicilio 
-        register={register} 
-        mayusculas={mayusculas} 
-        opcional={opcional} // <- Añadimos opcional
-        setValue={setValue} 
-        codigoPostalActual={codigoPostalObtenido} 
+      <Domicilio
+        register={register}
+        mayusculas={mayusculas}
+        opcional={opcional}
+        setValue={setValue}
+        codigoPostalActual={codigoPostalObtenido}
       />
-      
-      {/* Para contacto, como todo es obligatorio menos el correo que va en minúsculas: */}
+
       <Contacto register={register} />
 
       <div className="flex flex-col justify-end gap-3 pb-10 sm:flex-row">
