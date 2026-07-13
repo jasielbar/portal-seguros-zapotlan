@@ -36,27 +36,27 @@ export default function Input({
         className="mb-2 block text-sm font-semibold text-[#071d36]"
       >
         {label}
-        {required && <span className="ml-1 text-red-600">*</span>}
+        {required && <span className="ml-1 text-red-600 font-bold">*</span>}
       </label>
 
       <input
         id={name}
-        name={name}
         type={type}
         placeholder={placeholder}
         readOnly={readOnly}
+        required={required}
         min={min}
         max={max}
         {...registration}
         className={[
           "h-12 w-full rounded-xl border bg-white px-4 outline-none transition",
           "focus:border-[#071d36] focus:ring-2 focus:ring-[#071d36]/10",
-          readOnly ? "cursor-not-allowed bg-slate-100 text-slate-600" : "",
+          readOnly ? "cursor-not-allowed bg-slate-100 text-slate-500" : "text-slate-900",
           error ? "border-red-500" : "border-slate-300",
-        ].join(" ")}
+        ].join(" ").trim()}
       />
 
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-xs text-red-600 font-medium">{error}</p>}
     </div>
   );
 }
