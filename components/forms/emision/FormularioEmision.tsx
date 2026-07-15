@@ -5,11 +5,17 @@ import { useForm } from "react-hook-form";
 
 import DatosGenerales from "./DatosGenerales";
 import Vehiculo from "./Vehiculo";
+import PaquetesCoberturas from "./PaquetesCoberturas";
+import CoberturasAdicionales from "./CoberturasAdicionales";
 import Contratante from "./Contratante";
 import Domicilio from "./Domicilio";
 import Contacto from "./Contacto";
 
 export type FormData = {
+  nombreAgente: string;
+claveAgente: string;
+oficinaServicio: string;
+polizaRenovar: string;
   noCotizacion: string;
   fechaEmision: string;
   formaPago: string;
@@ -18,6 +24,15 @@ export type FormData = {
 
   llaveVehiculo: string;
   tipoVehiculo: string;
+origenVehiculo: string;
+servicioVehiculo: string;
+servicioOtro: string;
+usoVehiculo: string;
+usoOtro: string;
+esSalvamento: boolean;
+esLegalizado: boolean;
+esFronterizo: boolean;
+numeroOcupantes: string;
   marca: string;
   modelo: string;
   submarca: string;
@@ -26,6 +41,9 @@ export type FormData = {
   vin: string;
   motor: string;
   placas: string;
+  aseguradora: string;
+paqueteCobertura: string;
+coberturasAdicionales: string[];
 
   tipoPersona: string;
   rfc: string;
@@ -60,6 +78,10 @@ export type FormData = {
 };
 
 const defaultValues: FormData = {
+  nombreAgente: "JAIME JASIEL BAROCIO GOMEZ",
+claveAgente: "",
+oficinaServicio: "",
+polizaRenovar: "N/A",
   noCotizacion: "",
   fechaEmision: "",
   formaPago: "",
@@ -68,6 +90,15 @@ const defaultValues: FormData = {
 
   llaveVehiculo: "",
   tipoVehiculo: "",
+origenVehiculo: "",
+servicioVehiculo: "",
+servicioOtro: "",
+usoVehiculo: "",
+usoOtro: "",
+esSalvamento: false,
+esLegalizado: false,
+esFronterizo: false,
+numeroOcupantes: "",
   marca: "",
   modelo: "",
   submarca: "",
@@ -76,7 +107,9 @@ const defaultValues: FormData = {
   vin: "",
   motor: "",
   placas: "",
-
+aseguradora: "",
+paqueteCobertura: "",
+coberturasAdicionales: [],
   tipoPersona: "Física",
   rfc: "",
   razonSocial: "",
@@ -107,6 +140,7 @@ const defaultValues: FormData = {
   correo: "",
   observaciones: "",
   tamanoPapel: "Letter",
+  
 };
 
 function fechaInput(fecha: Date): string {
@@ -225,10 +259,22 @@ export default function FormularioEmision() {
       />
 
       <Vehiculo
-        register={register}
-        mayusculas={mayusculas}
-        opcional={opcional}
-      />
+  register={register}
+  mayusculas={mayusculas}
+  opcional={opcional}
+  control={control}
+  setValue={setValue}
+/>
+<PaquetesCoberturas
+  register={register}
+  control={control}
+  setValue={setValue}
+/>
+
+<CoberturasAdicionales
+  register={register}
+  control={control}
+/>
 
       <Contratante
   register={register}
