@@ -11,11 +11,16 @@ import Contratante from "./Contratante";
 import Domicilio from "./Domicilio";
 import Contacto from "./Contacto";
 
+import AsistenteDocumental from "@/components/documentos/AsistenteDocumental";
+
+import type { DatosFormularioOCR } from "@/components/documentos/tipos";
+
 export type FormData = {
   nombreAgente: string;
-claveAgente: string;
-oficinaServicio: string;
-polizaRenovar: string;
+  claveAgente: string;
+  oficinaServicio: string;
+  polizaRenovar: string;
+
   noCotizacion: string;
   fechaEmision: string;
   formaPago: string;
@@ -24,15 +29,16 @@ polizaRenovar: string;
 
   llaveVehiculo: string;
   tipoVehiculo: string;
-origenVehiculo: string;
-servicioVehiculo: string;
-servicioOtro: string;
-usoVehiculo: string;
-usoOtro: string;
-esSalvamento: boolean;
-esLegalizado: boolean;
-esFronterizo: boolean;
-numeroOcupantes: string;
+  origenVehiculo: string;
+  servicioVehiculo: string;
+  servicioOtro: string;
+  usoVehiculo: string;
+  usoOtro: string;
+  esSalvamento: boolean;
+  esLegalizado: boolean;
+  esFronterizo: boolean;
+  numeroOcupantes: string;
+
   marca: string;
   modelo: string;
   submarca: string;
@@ -41,9 +47,10 @@ numeroOcupantes: string;
   vin: string;
   motor: string;
   placas: string;
+
   aseguradora: string;
-paqueteCobertura: string;
-coberturasAdicionales: string[];
+  paqueteCobertura: string;
+  coberturasAdicionales: string[];
 
   tipoPersona: string;
   rfc: string;
@@ -79,9 +86,10 @@ coberturasAdicionales: string[];
 
 const defaultValues: FormData = {
   nombreAgente: "JAIME JASIEL BAROCIO GOMEZ",
-claveAgente: "",
-oficinaServicio: "",
-polizaRenovar: "N/A",
+  claveAgente: "",
+  oficinaServicio: "",
+  polizaRenovar: "N/A",
+
   noCotizacion: "",
   fechaEmision: "",
   formaPago: "",
@@ -90,15 +98,16 @@ polizaRenovar: "N/A",
 
   llaveVehiculo: "",
   tipoVehiculo: "",
-origenVehiculo: "",
-servicioVehiculo: "",
-servicioOtro: "",
-usoVehiculo: "",
-usoOtro: "",
-esSalvamento: false,
-esLegalizado: false,
-esFronterizo: false,
-numeroOcupantes: "",
+  origenVehiculo: "",
+  servicioVehiculo: "",
+  servicioOtro: "",
+  usoVehiculo: "",
+  usoOtro: "",
+  esSalvamento: false,
+  esLegalizado: false,
+  esFronterizo: false,
+  numeroOcupantes: "",
+
   marca: "",
   modelo: "",
   submarca: "",
@@ -107,9 +116,11 @@ numeroOcupantes: "",
   vin: "",
   motor: "",
   placas: "",
-aseguradora: "",
-paqueteCobertura: "",
-coberturasAdicionales: [],
+
+  aseguradora: "",
+  paqueteCobertura: "",
+  coberturasAdicionales: [],
+
   tipoPersona: "Física",
   rfc: "",
   razonSocial: "",
@@ -140,7 +151,6 @@ coberturasAdicionales: [],
   correo: "",
   observaciones: "",
   tamanoPapel: "Letter",
-  
 };
 
 function fechaInput(fecha: Date): string {
@@ -151,10 +161,21 @@ function fechaInput(fecha: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function calcularFechaExpiracion(inicioVigencia: string): string {
-  const [year, month, day] = inicioVigencia.split("-").map(Number);
+function calcularFechaExpiracion(
+  inicioVigencia: string,
+): string {
+  const [year, month, day] = inicioVigencia
+    .split("-")
+    .map(Number);
+
   const yearExpiracion = year + 1;
-  const ultimoDiaDelMes = new Date(yearExpiracion, month, 0).getDate();
+
+  const ultimoDiaDelMes = new Date(
+    yearExpiracion,
+    month,
+    0,
+  ).getDate();
+
   const diaExpiracion = Math.min(day, ultimoDiaDelMes);
 
   const fechaExpiracion = new Date(
@@ -170,18 +191,18 @@ function calcularFechaExpiracion(inicioVigencia: string): string {
 }
 
 export default function FormularioEmision() {
- const {
-  register,
-  handleSubmit,
-  watch,
-  setValue,
-  reset,
-  control,
-  formState: { errors, isSubmitting },
-} = useForm<FormData>({
-  defaultValues,
-  shouldUnregister: true,
-});
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({
+    defaultValues,
+    shouldUnregister: true,
+  });
 
   const inicioVigencia = watch("inicioVigencia");
   const codigoPostalObtenido = watch("codigoPostal");
@@ -221,7 +242,9 @@ export default function FormularioEmision() {
     register(name, {
       required: true,
       setValueAs: (value) =>
-        typeof value === "string" ? value.toUpperCase() : value,
+        typeof value === "string"
+          ? value.toUpperCase()
+          : value,
       ...reglasAdicionales,
     });
 
@@ -229,8 +252,121 @@ export default function FormularioEmision() {
     register(name, {
       required: false,
       setValueAs: (value) =>
-        typeof value === "string" ? value.toUpperCase() : value,
+        typeof value === "string"
+          ? value.toUpperCase()
+          : value,
     });
+
+  function aplicarDatosOCR(datos: DatosFormularioOCR) {
+    const opciones = {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    };
+
+    if (datos.nombre) {
+      setValue("nombre", datos.nombre.toUpperCase(), opciones);
+    }
+
+    if (datos.apellidos) {
+      setValue(
+        "apellidos",
+        datos.apellidos.toUpperCase(),
+        opciones,
+      );
+    }
+
+    if (datos.curp) {
+      setValue("curp", datos.curp.toUpperCase(), opciones);
+    }
+
+    if (datos.fechaNacimiento) {
+      setValue(
+        "fechaNacimiento",
+        datos.fechaNacimiento,
+        opciones,
+      );
+    }
+
+   if (datos.sexo) {
+  setValue(
+    "sexo",
+    datos.sexo === "MASCULINO"
+      ? "Hombre"
+      : "Mujer",
+    opciones,
+  );
+}
+
+    if (datos.codigoPostal) {
+      setValue(
+        "codigoPostal",
+        datos.codigoPostal,
+        opciones,
+      );
+    }
+
+    if (datos.colonia) {
+      setValue(
+        "colonia",
+        datos.colonia.toUpperCase(),
+        opciones,
+      );
+    }
+
+    if (datos.direccion) {
+      setValue(
+        "direccion",
+        datos.direccion.toUpperCase(),
+        opciones,
+      );
+    }
+
+    if (datos.numeroExterior) {
+      setValue(
+        "numeroExterior",
+        datos.numeroExterior.toUpperCase(),
+        opciones,
+      );
+    }
+
+    if (datos.numeroInterior) {
+      setValue(
+        "numeroInterior",
+        datos.numeroInterior.toUpperCase(),
+        opciones,
+      );
+    }
+
+    if (datos.estado) {
+      setValue(
+        "estado",
+        datos.estado.toUpperCase(),
+        opciones,
+      );
+    }
+
+    if (datos.municipio) {
+      setValue(
+        "municipio",
+        datos.municipio.toUpperCase(),
+        opciones,
+      );
+    }
+
+    if (datos.ciudad) {
+      setValue(
+        "ciudad",
+        datos.ciudad.toUpperCase(),
+        opciones,
+      );
+    }
+
+    setValue("pais", "MÉXICO", opciones);
+    setValue("paisNacimiento", "MÉXICO", opciones);
+    setValue("nacionalidad", "MEXICANA", opciones);
+    setValue("tipoPersona", "Física", opciones);
+  }
 
   const limpiarFormulario = () => {
     reset({
@@ -252,6 +388,9 @@ export default function FormularioEmision() {
       className="space-y-6"
       onSubmit={handleSubmit(onSubmit)}
     >
+      <AsistenteDocumental
+  onAplicarDatos={aplicarDatosOCR}
+/>
       <DatosGenerales
         register={register}
         limites={limites}
@@ -259,30 +398,32 @@ export default function FormularioEmision() {
       />
 
       <Vehiculo
-  register={register}
-  mayusculas={mayusculas}
-  opcional={opcional}
-  control={control}
-  setValue={setValue}
-/>
-<PaquetesCoberturas
-  register={register}
-  control={control}
-  setValue={setValue}
-/>
+        register={register}
+        mayusculas={mayusculas}
+        opcional={opcional}
+        control={control}
+        setValue={setValue}
+      />
 
-<CoberturasAdicionales
-  register={register}
-  control={control}
-/>
+      <PaquetesCoberturas
+        register={register}
+        control={control}
+        setValue={setValue}
+      />
+
+      <CoberturasAdicionales
+        register={register}
+        control={control}
+      />
 
       <Contratante
-  register={register}
-  mayusculas={mayusculas}
-  control={control}
-  setValue={setValue}
-  errors={errors}
-/>
+        register={register}
+        mayusculas={mayusculas}
+        control={control}
+        setValue={setValue}
+        errors={errors}
+      />
+
       <Domicilio
         register={register}
         mayusculas={mayusculas}
@@ -307,7 +448,9 @@ export default function FormularioEmision() {
           disabled={isSubmitting}
           className="rounded-xl bg-[#071d36] px-6 py-3 font-bold text-white disabled:opacity-60"
         >
-          {isSubmitting ? "Procesando..." : "Generar PDF"}
+          {isSubmitting
+            ? "Procesando..."
+            : "Generar PDF"}
         </button>
       </div>
     </form>

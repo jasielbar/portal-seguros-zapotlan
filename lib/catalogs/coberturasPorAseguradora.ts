@@ -1,6 +1,4 @@
-import type {
-  ConceptoCoberturaId,
-} from "./conceptosCobertura";
+import type { ConceptoCoberturaId } from "./conceptosCobertura";
 
 export type CoberturaAseguradora = {
   nombreComercial: string;
@@ -10,7 +8,7 @@ export type CoberturaAseguradora = {
 };
 
 export const COBERTURAS_POR_ASEGURADORA = {
-  "Quálitas": {
+  Quálitas: {
     auto_sustituto: {
       nombreComercial: "Auto Sustituto",
       descripcionCliente: "",
@@ -33,16 +31,14 @@ export const COBERTURAS_POR_ASEGURADORA = {
     },
 
     gastos_transporte_pt: {
-      nombreComercial:
-        "Gastos de Transporte por Pérdida Total",
+      nombreComercial: "Gastos de Transporte por Pérdida Total",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
     },
 
     gastos_transporte_pp: {
-      nombreComercial:
-        "Gastos de Transporte por Pérdida Parcial",
+      nombreComercial: "Gastos de Transporte por Pérdida Parcial",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
@@ -56,8 +52,23 @@ export const COBERTURAS_POR_ASEGURADORA = {
       ejemplo: "",
     },
 
-    exencion_deducible: {
-      nombreComercial: "Exención de Deducible",
+    exencion_deducible_pp: {
+      nombreComercial: "Exención de Deducible por Pérdida Parcial",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    exencion_deducible_pt_dm: {
+      nombreComercial:
+        "Exención de Deducible por Pérdida Total de Daños Materiales",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    exencion_deducible_rt: {
+      nombreComercial: "Exención de Deducible por Robo Total",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
@@ -72,24 +83,21 @@ export const COBERTURAS_POR_ASEGURADORA = {
     },
 
     danos_neumaticos: {
-      nombreComercial:
-        "Daños Materiales para Neumáticos",
+      nombreComercial: "Daños Materiales para Neumáticos",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
     },
 
     danos_neumaticos_rines: {
-      nombreComercial:
-        "Daños Materiales para Neumáticos y Rines",
+      nombreComercial: "Daños Materiales para Neumáticos y Rines",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
     },
 
     rc_complementaria_personas: {
-      nombreComercial:
-        "Responsabilidad Civil Complementaria Personas",
+      nombreComercial: "Responsabilidad Civil Complementaria Personas",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
@@ -103,8 +111,7 @@ export const COBERTURAS_POR_ASEGURADORA = {
     },
 
     rc_ocupantes: {
-      nombreComercial:
-        "Responsabilidad Civil por Daños a Ocupantes",
+      nombreComercial: "Responsabilidad Civil por Daños a Ocupantes",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
@@ -119,8 +126,7 @@ export const COBERTURAS_POR_ASEGURADORA = {
     },
 
     rc_ecologica: {
-      nombreComercial:
-        "Responsabilidad Civil Ecológica",
+      nombreComercial: "Responsabilidad Civil Ecológica",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
@@ -134,8 +140,7 @@ export const COBERTURAS_POR_ASEGURADORA = {
     },
 
     adaptaciones_conversiones: {
-      nombreComercial:
-        "Adaptaciones y Conversiones",
+      nombreComercial: "Adaptaciones y Conversiones",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
@@ -156,25 +161,154 @@ export const COBERTURAS_POR_ASEGURADORA = {
     },
 
     rc_maniobras_descarga: {
-      nombreComercial:
-        "Maniobras de Carga y Descarga",
+      nombreComercial: "Maniobras de Carga y Descarga",
       descripcionCliente: "",
       descripcionTecnica: "",
       ejemplo: "",
     },
   },
 
-  HDI: {},
+  HDI: {
+    auto_sustituto: {
+      nombreComercial: "Auto Siempre",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    auto_agencia: {
+      nombreComercial: "Reparación en Agencia",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    robo_parcial: {
+      nombreComercial: "Robo de Autopartes",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    rc_eua_canada: {
+      nombreComercial: "Responsabilidad Civil USA y Canadá",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    gastos_transporte_pt: {
+      nombreComercial: "Ayuda para Gastos de Transporte",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    gastos_transporte_pp: {
+      nombreComercial:
+        "Ayuda para Gastos de Transporte por Pérdida Parcial",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    perdida_llaves: {
+      nombreComercial: "Robo o Extravío de Llaves",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    llantas_rines: {
+      nombreComercial: "Seguro de Llantas y Rines",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    asistencia_vial_plus: {
+      nombreComercial: "Asistencia en Viajes",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    reduccion_deducible_robo_asistencia_satelital: {
+      nombreComercial: "Beneficios y Servicios Satelitales",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    asistencia_funeraria: {
+      nombreComercial: "Asistencia Funeraria",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    exencion_deducible_pp: {
+      nombreComercial: "Exención de Deducible por Pérdida Parcial",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    exencion_deducible_pt_dm: {
+      nombreComercial:
+        "Exención de Deducible por Pérdida Total de Daños Materiales",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    exencion_deducible_rt: {
+      nombreComercial: "Exención de Deducible por Robo Total",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    equipo_especial: {
+      nombreComercial: "Equipo Especial",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    adaptaciones_conversiones: {
+      nombreComercial: "Adaptaciones y Conversiones",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    rc_ocupantes: {
+      nombreComercial: "Responsabilidad Civil Ocupantes",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    rc_complementaria_personas: {
+      nombreComercial: "Responsabilidad Civil Catastrófica",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+
+    rc_fallecimiento: {
+      nombreComercial: "Responsabilidad Civil por Fallecimiento",
+      descripcionCliente: "",
+      descripcionTecnica: "",
+      ejemplo: "",
+    },
+  },
 
   GNP: {},
 } as const satisfies Record<
   string,
-  Partial<
-    Record<
-      ConceptoCoberturaId,
-      CoberturaAseguradora
-    >
-  >
+  Partial<Record<ConceptoCoberturaId, CoberturaAseguradora>>
 >;
 
 export type AseguradoraCoberturas =

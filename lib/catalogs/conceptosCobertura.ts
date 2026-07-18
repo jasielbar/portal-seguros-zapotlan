@@ -19,32 +19,25 @@ export const CONCEPTOS_COBERTURA = {
     categoria: "Responsabilidad civil",
   },
 
-  exencion_deducible: {
-    nombreGenerico: "Exención de deducible",
+  exencion_deducible_pp: {
+    nombreGenerico: "Exención de deducible por pérdida parcial",
+    categoria: "Exención de deducibles",
+  },
+
+  exencion_deducible_pt_dm: {
+    nombreGenerico:
+      "Exención de deducible por pérdida total de daños materiales",
+    categoria: "Exención de deducibles",
+  },
+
+  exencion_deducible_rt: {
+    nombreGenerico: "Exención de deducible por robo total",
     categoria: "Exención de deducibles",
   },
 
   cade: {
     nombreGenerico:
       "Cancelación de deducible por daños materiales por colisión o vuelco (CADE)",
-    categoria: "Exención de deducibles",
-  },
-
-  eliminacion_deducible_perdidas_parciales: {
-    nombreGenerico:
-      "Eliminación de deducible por pérdidas parciales",
-    categoria: "Exención de deducibles",
-  },
-
-  eliminacion_deducible_perdidas_totales: {
-    nombreGenerico:
-      "Eliminación de deducible por pérdidas totales",
-    categoria: "Exención de deducibles",
-  },
-
-  eliminacion_deducible_robo_total: {
-    nombreGenerico:
-      "Eliminación de deducible por robo total",
     categoria: "Exención de deducibles",
   },
 
@@ -59,26 +52,22 @@ export const CONCEPTOS_COBERTURA = {
   },
 
   gastos_transporte_pt: {
-    nombreGenerico:
-      "Gastos de transporte por pérdida total",
+    nombreGenerico: "Gastos de transporte por pérdida total",
     categoria: "Movilidad",
   },
 
   gastos_transporte_pp: {
-    nombreGenerico:
-      "Gastos de transporte por pérdida parcial",
+    nombreGenerico: "Gastos de transporte por pérdida parcial",
     categoria: "Movilidad",
   },
 
   danos_neumaticos: {
-    nombreGenerico:
-      "Daños materiales para neumáticos",
+    nombreGenerico: "Daños materiales para neumáticos",
     categoria: "Partes del vehículo",
   },
 
   danos_neumaticos_rines: {
-    nombreGenerico:
-      "Daños materiales para neumáticos y rines",
+    nombreGenerico: "Daños materiales para neumáticos y rines",
     categoria: "Partes del vehículo",
   },
 
@@ -98,14 +87,12 @@ export const CONCEPTOS_COBERTURA = {
   },
 
   responsabilidad_civil_cruzada: {
-    nombreGenerico:
-      "Responsabilidad civil cruzada",
+    nombreGenerico: "Responsabilidad civil cruzada",
     categoria: "Responsabilidad civil",
   },
 
   rc_ocupantes: {
-    nombreGenerico:
-      "Responsabilidad civil por daños a ocupantes",
+    nombreGenerico: "Responsabilidad civil por daños a ocupantes",
     categoria: "Responsabilidad civil",
   },
 
@@ -116,6 +103,11 @@ export const CONCEPTOS_COBERTURA = {
 
   asistencia_medica: {
     nombreGenerico: "Asistencia médica",
+    categoria: "Asistencias",
+  },
+
+  asistencia_funeraria: {
+    nombreGenerico: "Asistencia funeraria",
     categoria: "Asistencias",
   },
 
@@ -137,8 +129,7 @@ export const CONCEPTOS_COBERTURA = {
   },
 
   rc_ecologica: {
-    nombreGenerico:
-      "Responsabilidad civil ecológica",
+    nombreGenerico: "Responsabilidad civil ecológica",
     categoria: "Responsabilidad civil",
   },
 
@@ -188,9 +179,7 @@ export type ConceptoCobertura =
   (typeof CONCEPTOS_COBERTURA)[ConceptoCoberturaId];
 
 export const LISTA_CONCEPTOS_COBERTURA =
-  Object.entries(CONCEPTOS_COBERTURA).map(
-    ([id, cobertura]) => ({
-      id: id as ConceptoCoberturaId,
-      ...cobertura,
-    }),
-  );
+  Object.entries(CONCEPTOS_COBERTURA).map(([id, cobertura]) => ({
+    id: id as ConceptoCoberturaId,
+    ...cobertura,
+  }));
