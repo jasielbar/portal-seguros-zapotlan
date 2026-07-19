@@ -1,15 +1,12 @@
 "use client";
 
-import {
-  type ChangeEvent,
-  useRef,
-} from "react";
+import { type ChangeEvent, useRef } from "react";
 
 type SelectorDocumentoProps = {
-  archivo: File | null;
+  archivos: File[];
   cargando: boolean;
-  onSeleccionarArchivo: (
-    archivo: File | null,
+  onSeleccionarArchivos: (
+    archivos: File[],
   ) => void;
   onAnalizar: () => void;
 };
@@ -92,9 +89,9 @@ function esArchivoPermitido(
 }
 
 export default function SelectorDocumento({
-  archivo,
+  archivos,
   cargando,
-  onSeleccionarArchivo,
+  onSeleccionarArchivos,
   onAnalizar,
 }: SelectorDocumentoProps) {
   const inputRef =
@@ -103,9 +100,7 @@ export default function SelectorDocumento({
     );
 
   function abrirSelector() {
-    if (cargando) {
-      return;
-    }
+    if (cargando) return;
 
     inputRef.current?.click();
   }
@@ -113,61 +108,67 @@ export default function SelectorDocumento({
   function manejarSeleccion(
     evento: ChangeEvent<HTMLInputElement>,
   ) {
-    const archivoSeleccionado =
-      evento.target.files?.[0] ??
-      null;
+    const seleccionados = Array.from(
+      evento.target.files ?? [],
+    );
 
-    if (!archivoSeleccionado) {
-      onSeleccionarArchivo(null);
+    if (seleccionados.length === 0) {
+      onSeleccionarArchivos([]);
       return;
     }
 
-    if (
-      !esArchivoPermitido(
-        archivoSeleccionado,
-      )
-    ) {
-      window.alert(
-        "Formato no permitido. Selecciona un archivo PDF, JPG, PNG o WEBP.",
-      );
+    const archivosValidos: File[] = [];
 
-      evento.target.value = "";
-      onSeleccionarArchivo(null);
-      return;
+    for (const archivo of seleccionados) {
+      if (
+        !esArchivoPermitido(archivo)
+      ) {
+        window.alert(
+          `"${archivo.name}" no tiene un formato permitido.`,
+        );
+        continue;
+      }
+
+      if (
+        archivo.size >
+        TAMANO_MAXIMO_BYTES
+      ) {
+        window.alert(
+          `"${archivo.name}" supera el límite de ${TAMANO_MAXIMO_MB} MB.`,
+        );
+        continue;
+      }
+
+      archivosValidos.push(archivo);
     }
 
-    if (
-      archivoSeleccionado.size >
-      TAMANO_MAXIMO_BYTES
-    ) {
-      window.alert(
-        `El archivo supera el límite de ${TAMANO_MAXIMO_MB} MB.`,
-      );
-
-      evento.target.value = "";
-      onSeleccionarArchivo(null);
-      return;
-    }
-
-    onSeleccionarArchivo(
-      archivoSeleccionado,
+    onSeleccionarArchivos(
+      archivosValidos,
     );
   }
 
-  function eliminarArchivo() {
-    if (cargando) {
-      return;
-    }
+  function eliminarArchivo(
+    indice: number,
+  ) {
+    if (cargando) return;
 
-    if (inputRef.current) {
+    const nuevos = [...archivos];
+
+    nuevos.splice(indice, 1);
+
+    if (
+      nuevos.length === 0 &&
+      inputRef.current
+    ) {
       inputRef.current.value = "";
     }
 
-    onSeleccionarArchivo(null);
+    onSeleccionarArchivos(nuevos);
   }
 
   const botonAnalizarDeshabilitado =
-    !archivo || cargando;
+    archivos.length === 0 ||
+    cargando;
 
   const claseBotonAnalizar =
     botonAnalizarDeshabilitado
@@ -179,6 +180,7 @@ export default function SelectorDocumento({
       <input
         ref={inputRef}
         type="file"
+        multiple
         accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
         onChange={
           manejarSeleccion
@@ -187,7 +189,7 @@ export default function SelectorDocumento({
         className="hidden"
       />
 
-      {!archivo ? (
+      {archivos.length === 0 ? (
         <button
           type="button"
           onClick={abrirSelector}
@@ -199,60 +201,87 @@ export default function SelectorDocumento({
           </span>
 
           <span className="mt-4 text-base font-semibold text-[#071d36]">
-            Seleccionar documento
+            Seleccionar documentos
           </span>
 
           <span className="mt-1 text-sm text-gray-600">
-            Selecciona un archivo
-            desde tu equipo.
+            Puedes seleccionar uno o
+            varios archivos.
           </span>
 
           <span className="mt-3 text-xs text-gray-500">
-            PDF, JPG, PNG o WEBP
-            · máximo{" "}
-            {TAMANO_MAXIMO_MB} MB
+            PDF, JPG, PNG o WEBP ·
+            máximo {TAMANO_MAXIMO_MB} MB
+            por archivo
           </span>
         </button>
       ) : (
         <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                Archivo seleccionado
+                Documentos
+                seleccionados
               </p>
 
-              <p className="mt-1 truncate text-sm font-semibold text-[#071d36]">
-                {archivo.name}
-              </p>
-
-              <p className="mt-1 text-xs text-gray-500">
-                {formatearTamano(
-                  archivo.size,
-                )}
+              <p className="text-sm font-semibold text-[#071d36]">
+                {archivos.length}{" "}
+                documento
+                {archivos.length !== 1
+                  ? "s"
+                  : ""}
               </p>
             </div>
 
-            <div className="flex shrink-0 gap-2">
-              <button
-                type="button"
-                onClick={abrirSelector}
-                disabled={cargando}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Cambiar
-              </button>
+            <button
+              type="button"
+              onClick={abrirSelector}
+              disabled={cargando}
+              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:opacity-50"
+            >
+              Agregar más
+            </button>
+          </div>
 
-              <button
-                type="button"
-                onClick={
-                  eliminarArchivo
-                }
-                disabled={cargando}
-                className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Quitar
-              </button>
-            </div>
+          <div className="space-y-3">
+            {archivos.map(
+              (
+                archivo,
+                indice,
+              ) => (
+                <div
+                  key={`${archivo.name}-${indice}`}
+                  className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#071d36]">
+                      {archivo.name}
+                    </p>
+
+                    <p className="text-xs text-gray-500">
+                      {formatearTamano(
+                        archivo.size,
+                      )}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      eliminarArchivo(
+                        indice,
+                      )
+                    }
+                    disabled={
+                      cargando
+                    }
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ),
+            )}
           </div>
         </div>
       )}
@@ -268,14 +297,18 @@ export default function SelectorDocumento({
         }
       >
         {cargando
-          ? "Analizando documento..."
-          : "Analizar documento"}
+          ? "Analizando documentos..."
+          : `Analizar ${archivos.length} documento${
+              archivos.length !== 1
+                ? "s"
+                : ""
+            }`}
       </button>
 
       {cargando && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
-          El documento está siendo
-          identificado y procesado.
+          Los documentos están siendo
+          identificados y procesados.
           Este procedimiento puede
           tardar unos segundos.
         </div>
