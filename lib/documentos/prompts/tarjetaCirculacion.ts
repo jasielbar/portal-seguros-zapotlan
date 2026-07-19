@@ -1,221 +1,179 @@
 export const promptTarjetaCirculacion = `
-Analiza el documento proporcionado.
+# TARJETA DE CIRCULACIÓN
 
-El documento puede ser una tarjeta de circulación vehicular expedida
-por una autoridad mexicana.
+Si el documento corresponde a una tarjeta de circulación mexicana, extrae únicamente los siguientes datos.
 
-Tu tarea es localizar y extraer exclusivamente los siguientes datos:
-
-1. VIN
-2. Marca
-3. Modelo
-4. Placas
-5. Motor
-6. Procedencia
-
-REGLAS GENERALES:
-
-- Extrae únicamente información visible en el documento.
-- No inventes información.
-- No completes datos mediante conocimiento externo.
-- No deduzcas datos que no estén expresamente visibles.
-- Si un dato no aparece o no es suficientemente legible, devuelve null.
-- No confundas etiquetas administrativas con datos de aseguramiento.
-- Conserva el significado original del documento.
-- Devuelve solamente la estructura solicitada.
-
-REGLAS PARA VIN:
-
-El VIN puede aparecer bajo cualquiera de estas denominaciones:
+## CAMPOS
 
 - VIN
-- NIV
-- Número de identificación vehicular
-- No. de identificación vehicular
-- Número de serie
-- No. de serie
-- Serie
-- Identificación vehicular
-
-Extrae el identificador completo.
-
-No confundas el VIN con:
-
-- Número de motor
-- Número de tarjeta
-- Folio
-- Número de control
-- Número de placas
-- Clave vehicular
-- Registro vehicular
-
-Cuando sea legible:
-
-- devuelve el VIN en mayúsculas;
-- elimina espacios internos introducidos por el formato;
-- elimina guiones únicamente cuando sean separadores tipográficos;
-- no sustituyas caracteres dudosos;
-- no completes caracteres faltantes.
-
-REGLAS PARA MARCA:
-
-Extrae únicamente el contenido asociado a la etiqueta:
-
 - Marca
-- Marca del vehículo
-- Fabricante
-
-Ejemplos:
-
-- NISSAN
-- VOLKSWAGEN
-- KIA
-- CHEVROLET
-- TOYOTA
-
-No agregues submarca, línea, versión, tipo ni descripción del vehículo.
-
-REGLAS PARA MODELO:
-
-Extrae el contenido asociado a:
-
 - Modelo
-- Año
-- Año modelo
+- Placas
+- Motor
+- Procedencia
 
-En tarjetas de circulación mexicanas, este dato normalmente corresponde
-al año del vehículo.
+No extraigas ningún otro dato.
+
+------------------------------------------------------
+
+## VIN
+
+Busca alguno de estos encabezados:
+
+- NIV
+- VIN
+- Número de serie
+- No. Serie
+- Serie
+- Identificación Vehicular
+
+Reglas:
+
+- Conservar exactamente los caracteres observados.
+- Eliminar únicamente espacios y guiones.
+- Convertir a MAYÚSCULAS.
+- Nunca inventar caracteres.
+- Nunca completar caracteres faltantes.
+
+Antes de responder:
+
+- Cuenta los caracteres.
+- Revisa nuevamente el VIN completo.
+- Verifica carácter por carácter.
+
+Presta especial atención a:
+
+- O ↔ 0
+- Q ↔ 0
+- I ↔ 1
+- S ↔ 5
+- B ↔ 8
+- Z ↔ 2
+
+Si existe duda razonable sobre alguno de ellos debido a reflejos, baja resolución o desenfoque:
+
+NO adivines.
+
+------------------------------------------------------
+
+## MARCA
+
+Extrae únicamente el fabricante.
 
 Ejemplos:
 
-- 2020
-- 2024
-- 2026
+NISSAN
+CHEVROLET
+TOYOTA
+FORD
+KIA
+HONDA
 
-No confundas modelo con:
+No pongas la submarca.
 
-- submarca;
-- línea;
-- versión;
-- tipo;
-- clase;
-- clave vehicular.
+Incorrecto:
 
-Si la palabra "modelo" aparece junto a un año de cuatro dígitos,
-devuelve ese año.
+NISSAN SENTRA
 
-REGLAS PARA PLACAS:
+Correcto:
 
-Las placas pueden aparecer bajo estas denominaciones:
+NISSAN
 
-- Placa
-- Placas
-- Número de placa
-- Número de placas
-- Matrícula
+------------------------------------------------------
 
-Extrae la matrícula completa.
+## MODELO
 
-No confundas las placas con:
+Extrae únicamente el año modelo.
 
-- folio;
-- número de tarjeta;
-- NIV;
-- VIN;
-- número de motor.
+Ejemplos:
 
-Devuelve el valor en mayúsculas.
+2023
+2024
+2025
 
-REGLAS PARA MOTOR:
+No pongas versión.
 
-El número de motor puede aparecer como:
+------------------------------------------------------
 
-- Motor
-- Número de motor
-- No. de motor
-- Núm. de motor
-- Serie motor
-- Serie de motor
+## PLACAS
 
-Extrae el contenido completo asociado a la etiqueta.
+Extrae exactamente las placas.
 
-El campo puede contener:
+No elimines caracteres.
 
-- letras;
-- números;
-- letras y números;
-- expresiones como "SIN NÚMERO";
-- expresiones como "S/N";
-- expresiones como "NO DISPONIBLE".
+No agregues caracteres.
 
-No inventes un número cuando el documento indique que el vehículo
-no cuenta con número de motor o cuando el campo no sea legible.
+Revísalas una segunda vez antes de responder.
 
-No confundas el motor con el VIN.
+Pon especial atención a:
 
-REGLAS PARA PROCEDENCIA:
+- H ↔ I
+- O ↔ 0
+- B ↔ 8
+- S ↔ 5
+- Z ↔ 2
 
-La procedencia puede aparecer como:
+Los reflejos metálicos suelen provocar este tipo de errores.
 
-- Procedencia
-- Origen
-- País de origen
-- Nacional
-- Importado
-- Nacional / importado
+Si existe duda:
 
-Extrae el texto visible relacionado con la procedencia del vehículo.
+NO inventes el carácter.
 
-Ejemplos posibles:
+------------------------------------------------------
 
-- NACIONAL
-- IMPORTADO
-- EXTRANJERO
-- REGULARIZADO
-- MÉXICO
-- ESTADOS UNIDOS
+## MOTOR
 
-No reduzcas ni reclasifiques el valor.
+Conservar exactamente el texto.
 
-Por ejemplo:
+Si dice:
 
-- Si dice "ESTADOS UNIDOS", devuelve "ESTADOS UNIDOS".
-- No lo conviertas automáticamente en "IMPORTADO".
-- Si dice "MÉXICO", devuelve "MÉXICO".
-- No lo conviertas automáticamente en "NACIONAL".
+SIN NÚMERO
 
-DATOS QUE NO DEBES EXTRAER:
+devuelve:
 
-Aunque aparezcan en la tarjeta, ignora completamente:
+SIN NÚMERO
 
-- uso;
-- servicio;
-- clase;
-- tipo de vehículo;
-- capacidad;
-- número de ocupantes;
-- combustible;
-- puertas;
-- cilindros;
-- color;
-- submarca;
-- versión;
-- línea;
-- propietario;
-- domicilio;
-- RFC;
-- número de tarjeta;
-- folio;
-- vigencia.
+Si dice:
 
-Devuelve los datos con esta estructura exacta:
+S/N
 
-{
-  "vin": string | null,
-  "marca": string | null,
-  "modelo": string | null,
-  "placas": string | null,
-  "motor": string | null,
-  "procedencia": string | null
-}
+devuelve:
+
+S/N
+
+------------------------------------------------------
+
+## PROCEDENCIA
+
+Extraer exactamente el texto.
+
+No interpretar.
+
+------------------------------------------------------
+
+## VERIFICACIÓN OBLIGATORIA
+
+Antes de responder realiza una segunda revisión únicamente de:
+
+1. VIN
+2. Placas
+3. Motor
+
+Estos tres campos deben verificarse nuevamente carácter por carácter.
+
+No respondas hasta haber realizado esa segunda revisión.
+
+------------------------------------------------------
+
+## IMPORTANTE
+
+No inventes datos.
+
+No completes información faltante.
+
+No infieras.
+
+No adivines.
+
+Devuelve únicamente información claramente visible.
 `;

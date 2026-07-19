@@ -3,17 +3,25 @@ import { z } from "zod";
 import { zodTextFormat } from "openai/helpers/zod";
 
 import { openai } from "@/lib/openai";
+import { datosTarjetaCirculacionSchema } from "@/lib/documentos/esquemas/tarjetaCirculacion";
+import { promptTarjetaCirculacion } from "@/lib/documentos/prompts/tarjetaCirculacion";
 
 export const runtime = "nodejs";
 
-const MAXIMO_ARCHIVO = 10 * 1024 * 1024;
+const LIMITE_MB = 20;
+const MAXIMO_ARCHIVO = LIMITE_MB * 1024 * 1024;
 
 const TIPOS_PERMITIDOS = [
   "application/pdf",
   "image/jpeg",
   "image/png",
+  "image/heic",
+  "image/heif",
 ] as const;
 
+/**
+ * Datos que pueden extraerse de una credencial INE o IFE.
+ */
 const DatosINE = z.object({
   nombre: z.string().nullable(),
   apellidos: z.string().nullable(),
@@ -31,6 +39,16 @@ const DatosINE = z.object({
   estado: z.string().nullable(),
 });
 
+/**
+ * Resultado estructurado completo del análisis documental.
+ *
+ * Solamente uno de los bloques de datos debe contener información:
+ *
+ * - datosIne, cuando el documento sea una INE o IFE.
+ * - datosTarjetaCirculacion, cuando sea una tarjeta de circulación.
+ *
+ * Para cualquier otro documento, ambos deben devolverse como null.
+ */
 const ResultadoDocumento = z.object({
   tipo: z.enum([
     "tarjeta_circulacion",
@@ -46,15 +64,19 @@ const ResultadoDocumento = z.object({
   advertencias: z.array(z.string()),
 
   datosIne: DatosINE.nullable(),
+
+  datosTarjetaCirculacion:
+    datosTarjetaCirculacionSchema.nullable(),
 });
 
-const instrucciones = `
+const instruccionesGenerales = `
 Analiza cuidadosamente el documento proporcionado.
 
-Debes realizar dos tareas:
+Debes realizar las siguientes tareas:
 
 1. Identificar el tipo de documento.
-2. Si es una credencial INE o IFE, extraer sus datos.
+2. Extraer los datos correspondientes al tipo de documento detectado.
+3. Informar cualquier problema de legibilidad mediante advertencias.
 
 TIPOS DE DOCUMENTO PERMITIDOS:
 
@@ -68,7 +90,8 @@ TIPOS DE DOCUMENTO PERMITIDOS:
 CRITERIOS DE IDENTIFICACIÓN:
 
 - tarjeta_circulacion:
-  Tarjeta o documento oficial que contiene datos de circulación de un vehículo.
+  Tarjeta o documento oficial expedido por una autoridad que contiene
+  datos administrativos de circulación de un vehículo.
 
 - factura_vehiculo:
   Factura, carta factura o comprobante de adquisición de un vehículo.
@@ -83,7 +106,8 @@ CRITERIOS DE IDENTIFICACIÓN:
   Credencial para votar expedida por el INE o IFE.
 
 - documento_desconocido:
-  Cualquier otro documento o archivo que no sea legible.
+  Cualquier documento que no corresponda a los tipos anteriores,
+  o cualquier archivo cuyo contenido no sea suficientemente legible.
 
 REGLAS PARA EXTRAER DATOS DE UNA INE:
 
@@ -101,24 +125,53 @@ REGLAS PARA EXTRAER DATOS DE UNA INE:
 - "ciudad" debe contener la ciudad o localidad cuando sea posible identificarla.
 - "estado" debe contener la entidad federativa.
 
-REGLAS GENERALES:
+REGLAS GENERALES DE EXTRACCIÓN:
 
 - No inventes información.
-- No completes datos por conocimiento general.
+- No completes datos mediante conocimiento general.
 - No deduzcas datos que no sean visibles.
 - Si un campo no aparece o no puede leerse, devuelve null.
-- Conserva los nombres propios, CURP y domicilio tal como aparecen,
-  pero utiliza mayúsculas.
-- Si el documento no es una INE o IFE, devuelve datosIne como null.
+- Conserva nombres propios, CURP, domicilios e identificadores tal como aparecen,
+  pero utiliza mayúsculas cuando corresponda.
 - La confianza debe ser un número entre 0 y 1.
-- Si la imagen está borrosa, girada, incompleta, cortada, tiene reflejos
-  o presenta baja resolución, descríbelo en advertencias.
+- La confianza representa qué tan seguro estás de la clasificación
+  y de la información extraída.
+- Si la imagen está borrosa, girada, incompleta, cortada, tiene reflejos,
+  sombras, baja resolución o texto ilegible, descríbelo en advertencias.
+
+REGLAS PARA LOS BLOQUES DE DATOS:
+
+- Si el documento es una INE o IFE:
+  - devuelve los datos extraídos en "datosIne";
+  - devuelve "datosTarjetaCirculacion" como null.
+
+- Si el documento es una tarjeta de circulación:
+  - devuelve los datos extraídos en "datosTarjetaCirculacion";
+  - devuelve "datosIne" como null.
+
+- Si el documento es factura_vehiculo, poliza_seguro,
+  constancia_fiscal o documento_desconocido:
+  - devuelve "datosIne" como null;
+  - devuelve "datosTarjetaCirculacion" como null.
+
+- Nunca coloques datos de una tarjeta de circulación dentro de "datosIne".
+- Nunca coloques datos personales de una INE dentro de
+  "datosTarjetaCirculacion".
+`;
+
+const instrucciones = `
+${instruccionesGenerales}
+
+INSTRUCCIONES ESPECIALIZADAS PARA TARJETA DE CIRCULACIÓN:
+
+${promptTarjetaCirculacion}
 `;
 
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const archivo = formData.get("archivo");
+
 
     if (!(archivo instanceof File)) {
       return NextResponse.json(
@@ -145,19 +198,19 @@ export async function POST(request: NextRequest) {
     }
 
     if (archivo.size > MAXIMO_ARCHIVO) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: "El archivo no puede superar los 10 MB.",
-        },
-        { status: 400 },
-      );
-    }
+  return NextResponse.json(
+    {
+      ok: false,
+      error: `El archivo no puede superar los ${LIMITE_MB} MB.`,
+    },
+    { status: 400 },
+  );
+}
 
     const bytes = await archivo.arrayBuffer();
     const base64 = Buffer.from(bytes).toString("base64");
 
-    let resultado;
+    let resultado: z.infer<typeof ResultadoDocumento> | null;
 
     if (archivo.type === "application/pdf") {
       const respuesta = await openai.responses.parse({

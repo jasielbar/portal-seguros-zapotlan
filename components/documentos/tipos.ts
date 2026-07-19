@@ -1,3 +1,9 @@
+export type CampoOCR<T = string> = {
+  valor: T | null;
+  confianza: number;
+  observaciones: string | null;
+};
+
 export type TipoDocumento =
   | "tarjeta_circulacion"
   | "factura_vehiculo"
@@ -9,40 +15,41 @@ export type TipoDocumento =
 export type SexoDocumento = "MASCULINO" | "FEMENINO";
 
 export type DatosINE = {
-  nombre: string | null;
-  apellidos: string | null;
-  curp: string | null;
-  fechaNacimiento: string | null;
-  sexo: SexoDocumento | null;
+  nombre: CampoOCR;
+  apellidos: CampoOCR;
+  curp: CampoOCR;
+  fechaNacimiento: CampoOCR;
+  sexo: CampoOCR<SexoDocumento>;
 
-  direccion: string | null;
-  numeroExterior: string | null;
-  numeroInterior: string | null;
-  colonia: string | null;
-  codigoPostal: string | null;
-  municipio: string | null;
-  ciudad: string | null;
-  estado: string | null;
+  direccion: CampoOCR;
+  numeroExterior: CampoOCR;
+  numeroInterior: CampoOCR;
+  colonia: CampoOCR;
+  codigoPostal: CampoOCR;
+  municipio: CampoOCR;
+  ciudad: CampoOCR;
+  estado: CampoOCR;
 };
 
 export type DatosTarjetaCirculacion = {
-  vin: string | null;
-  marca: string | null;
-  modelo: string | null;
-  placas: string | null;
-  motor: string | null;
-  procedencia: string | null;
+  vin: CampoOCR;
+  marca: CampoOCR;
+  modelo: CampoOCR;
+  placas: CampoOCR;
+  motor: CampoOCR;
+  procedencia: CampoOCR;
 };
 
 export type ResultadoDocumento = {
   tipo: TipoDocumento;
+
   confianza: number;
+
   advertencias: string[];
 
   datosIne: DatosINE | null;
 
-  // Se utilizará cuando incorporemos la tarjeta.
-  datosTarjetaCirculacion?: DatosTarjetaCirculacion | null;
+  datosTarjetaCirculacion: DatosTarjetaCirculacion | null;
 };
 
 export type RespuestaDocumentoAPI = {
@@ -53,6 +60,7 @@ export type RespuestaDocumentoAPI = {
   mensaje?: string;
   error?: string;
   detalle?: string;
+
   resultado?: ResultadoDocumento;
 };
 
@@ -79,8 +87,11 @@ export type DatosFormularioOCR = {
   placas?: string;
   procedencia?: string;
 };
+
 export type CampoVistaPrevia = {
   campo: string;
   etiqueta: string;
   valor: string;
+  confianza: number;
+  observaciones: string | null;
 };

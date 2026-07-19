@@ -1,99 +1,111 @@
 import type {
+  CampoOCR,
   DatosFormularioOCR,
   DatosTarjetaCirculacion,
 } from "@/components/documentos/tipos";
 
+function obtenerValor(
+  campo: CampoOCR<string>,
+): string {
+  return campo.valor?.trim() ?? "";
+}
+
 function limpiarTexto(
-  valor: string | null | undefined,
-): string | undefined {
-  if (!valor) {
-    return undefined;
-  }
-
-  const limpio = valor
-    .trim()
+  campo: CampoOCR<string>,
+): string {
+  return obtenerValor(campo)
     .replace(/\s+/g, " ")
-    .toUpperCase();
+    .trim();
+}
 
-  return limpio || undefined;
+function normalizarMayusculas(
+  campo: CampoOCR<string>,
+): string {
+  return limpiarTexto(campo).toUpperCase();
 }
 
 function limpiarIdentificador(
-  valor: string | null | undefined,
-): string | undefined {
-  if (!valor) {
-    return undefined;
-  }
+  campo: CampoOCR<string>,
+): string {
+  return obtenerValor(campo)
+    .replace(/[\s-]+/g, "")
+    .toUpperCase();
+}
 
-  const limpio = valor
-    .trim()
-    .toUpperCase()
+function normalizarVIN(
+  campo: CampoOCR<string>,
+): string {
+  return limpiarIdentificador(campo);
+}
+
+function normalizarPlacas(
+  campo: CampoOCR<string>,
+): string {
+  return obtenerValor(campo)
     .replace(/\s+/g, "")
-    .replace(/[-–—]/g, "");
-
-  return limpio || undefined;
+    .toUpperCase();
 }
 
 function normalizarModelo(
-  valor: string | null | undefined,
-): string | undefined {
-  const texto = limpiarTexto(valor);
+  campo: CampoOCR<string>,
+): string {
+  const valor = obtenerValor(campo);
 
-  if (!texto) {
-    return undefined;
-  }
-
-  /*
-   * Si la IA devolvió algo como:
-   * "MODELO 2024" o "AÑO 2024",
-   * conservamos únicamente el año.
-   */
-  const coincidenciaAño = texto.match(
+  const coincidenciaAnio = valor.match(
     /\b(19|20)\d{2}\b/,
   );
 
-  if (coincidenciaAño) {
-    return coincidenciaAño[0];
+  if (coincidenciaAnio) {
+    return coincidenciaAnio[0];
   }
 
-  /*
-   * No descartamos automáticamente otros valores,
-   * porque pueden existir documentos antiguos o
-   * formatos administrativos distintos.
-   */
-  return texto;
+  return valor
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
 }
 
 function normalizarMotor(
-  valor: string | null | undefined,
-): string | undefined {
-  const texto = limpiarTexto(valor);
+  campo: CampoOCR<string>,
+): string {
+  const valor = limpiarTexto(campo);
 
-  if (!texto) {
-    return undefined;
+  if (!valor) {
+    return "";
   }
 
-  const valoresSinNumero = new Set([
-    "S/N",
-    "SN",
-    "SIN NUMERO",
-    "SIN NÚMERO",
-    "NO DISPONIBLE",
-    "NO APLICA",
-  ]);
+  const valorMayusculas =
+    valor.toUpperCase();
 
-  if (valoresSinNumero.has(texto)) {
-    return texto;
+  if (
+    valorMayusculas === "SIN NUMERO" ||
+    valorMayusculas === "SIN NÚMERO"
+  ) {
+    return "SIN NÚMERO";
   }
 
-  /*
-   * Para un número de motor normal eliminamos espacios
-   * y guiones tipográficos, pero preservamos otros
-   * caracteres que puedan formar parte del identificador.
-   */
-  return texto
-    .replace(/\s+/g, "")
-    .replace(/[-–—]/g, "");
+  if (
+    valorMayusculas === "S/N" ||
+    valorMayusculas === "SN"
+  ) {
+    return "S/N";
+  }
+
+  return valorMayusculas;
+}
+
+function agregarSiExiste<
+  K extends Exclude<keyof DatosFormularioOCR, "sexo">
+>(
+  resultado: DatosFormularioOCR,
+  campo: K,
+  valor: string,
+) {
+  if (!valor) {
+    return;
+  }
+
+  resultado[campo] = valor as DatosFormularioOCR[K];
 }
 
 export function normalizarTarjetaCirculacion(
@@ -101,36 +113,59 @@ export function normalizarTarjetaCirculacion(
 ): DatosFormularioOCR {
   const resultado: DatosFormularioOCR = {};
 
-  const vin = limpiarIdentificador(datos.vin);
-  const marca = limpiarTexto(datos.marca);
-  const modelo = normalizarModelo(datos.modelo);
-  const placas = limpiarIdentificador(datos.placas);
-  const motor = normalizarMotor(datos.motor);
-  const procedencia = limpiarTexto(datos.procedencia);
+  const vin = normalizarVIN(datos.vin);
+  const marca = normalizarMayusculas(
+    datos.marca,
+  );
+  const modelo = normalizarModelo(
+    datos.modelo,
+  );
+  const placas = normalizarPlacas(
+    datos.placas,
+  );
+  const motor = normalizarMotor(
+    datos.motor,
+  );
+  const procedencia =
+    normalizarMayusculas(
+      datos.procedencia,
+    );
 
-  if (vin) {
-    resultado.vin = vin;
-  }
+  agregarSiExiste(
+    resultado,
+    "vin",
+    vin,
+  );
 
-  if (marca) {
-    resultado.marca = marca;
-  }
+  agregarSiExiste(
+    resultado,
+    "marca",
+    marca,
+  );
 
-  if (modelo) {
-    resultado.modelo = modelo;
-  }
+  agregarSiExiste(
+    resultado,
+    "modelo",
+    modelo,
+  );
 
-  if (placas) {
-    resultado.placas = placas;
-  }
+  agregarSiExiste(
+    resultado,
+    "placas",
+    placas,
+  );
 
-  if (motor) {
-    resultado.motor = motor;
-  }
+  agregarSiExiste(
+    resultado,
+    "motor",
+    motor,
+  );
 
-  if (procedencia) {
-    resultado.procedencia = procedencia;
-  }
+  agregarSiExiste(
+    resultado,
+    "procedencia",
+    procedencia,
+  );
 
   return resultado;
 }

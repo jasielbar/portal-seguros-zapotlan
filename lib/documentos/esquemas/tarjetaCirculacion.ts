@@ -1,15 +1,5 @@
 import { z } from "zod";
 
-/**
- * Estructura exacta que esperamos obtener al analizar
- * una tarjeta de circulación.
- *
- * Todos los campos aceptan null porque algunos documentos:
- * - pueden estar dañados;
- * - pueden ser ilegibles;
- * - pueden omitir algún dato;
- * - pueden usar una denominación distinta.
- */
 export const datosTarjetaCirculacionSchema = z.object({
   vin: z.string().nullable(),
 
